@@ -19,7 +19,26 @@ export default function Register() {
     } catch (err) {
       console.error('Registration error:', err.response?.data || err.message);
       const data = err.response?.data;
-      const message = data?.detail || data?.username?.[0] || data?.email?.[0] || data?.password?.[0] || typeof data === 'string' ? data : JSON.stringify(data) || 'Registration failed';
+      let message = 'Registration failed.';
+      if (data) {
+        if (typeof data === 'string') {
+          message = data;
+        } else if (typeof data === 'object') {
+          const fieldErrors = [];
+          for (const [key, value] of Object.entries(data)) {
+            if (Array.isArray(value)) {
+              value.forEach((item) => fieldErrors.push(`${key}: ${item}`));
+            } else if (typeof value === 'string') {
+              fieldErrors.push(`${key}: ${value}`);
+            }
+          }
+          if (fieldErrors.length) {
+            message = fieldErrors.join(' | ');
+          } else {
+            message = JSON.stringify(data);
+          }
+        }
+      }
       setError(message);
     }
   };
